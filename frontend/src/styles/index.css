@@ -1,0 +1,142 @@
+@import "tailwindcss";
+
+@theme {
+  /* 中性背景与卡片 */
+  --color-bg: #faf7f3;
+  --color-surface: #ffffff;
+  --color-line: #eae4da;
+
+  /* 主色 */
+  --color-primary: #e4552b;
+  --color-primary-hover: #c9481f;
+  --color-primary-soft: #fdf0ea;
+
+  /* 文字 */
+  --color-ink: #2b2724;
+  --color-ink-2: #6b645b;
+  --color-ink-3: #7f786e;
+
+  /* 任务状态色 */
+  --color-todo: #c9c2b8;
+  --color-doing: #5b8def;
+  --color-testing: #e8a33d;
+  --color-done: #4fae7c;
+
+  /* Bug 严重度 */
+  --color-critical: #c93c3c;
+  --color-major: #e4552b;
+  --color-normal: #e8a33d;
+  --color-minor: #5b8def;
+
+  /* 圆角 */
+  --radius-card: 14px;
+  --radius-control: 10px;
+  --radius-tag: 999px;
+
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+
+  --shadow-card: 0 1px 2px rgba(43, 39, 36, 0.04);
+  --shadow-modal: 0 16px 40px rgba(43, 39, 36, 0.12);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  button,
+  a,
+  [role='button'],
+  input,
+  select,
+  textarea {
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease;
+  }
+
+  h1 {
+    position: relative;
+  }
+
+  h1::before {
+    content: '';
+    position: absolute;
+    left: -14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 4px;
+    height: 1.1em;
+    border-radius: 2px;
+    background: var(--color-primary);
+  }
+
+  button[class*='bg-primary'] {
+    box-shadow: 0 1px 2px rgba(228, 85, 43, 0.22);
+  }
+}
+
+@layer components {
+  .prose h1 { font-size: 1.5rem; font-weight: 600; margin: 1rem 0 0.5rem; line-height: 1.4; }
+  .prose h2 { font-size: 1.25rem; font-weight: 600; margin: 0.875rem 0 0.5rem; line-height: 1.4; }
+  .prose h3 { font-size: 1.125rem; font-weight: 600; margin: 0.75rem 0 0.375rem; }
+  .prose p { margin: 0.5rem 0; }
+  .prose ul { list-style: disc; padding-left: 1.5rem; margin: 0.5rem 0; }
+  .prose ol { list-style: decimal; padding-left: 1.5rem; margin: 0.5rem 0; }
+  .prose li { margin: 0.25rem 0; }
+  .prose strong { font-weight: 600; }
+  .prose em { font-style: italic; }
+  .prose a { color: var(--color-primary); text-decoration: underline; }
+  .prose code { background: var(--color-bg); padding: 0.125rem 0.375rem; border-radius: 4px; font-size: 0.875em; }
+  .prose pre { background: var(--color-bg); padding: 0.75rem 1rem; border-radius: 8px; overflow-x: auto; margin: 0.5rem 0; }
+  .prose pre code { background: transparent; padding: 0; }
+  .prose blockquote { border-left: 3px solid var(--color-line); padding-left: 0.75rem; margin: 0.5rem 0; color: var(--color-ink-2); }
+  .prose hr { border: none; border-top: 1px solid var(--color-line); margin: 1rem 0; }
+  .prose table { border-collapse: collapse; margin: 0.5rem 0; width: 100%; }
+  .prose th, .prose td { border: 1px solid var(--color-line); padding: 0.375rem 0.5rem; text-align: left; }
+  .prose th { background: var(--color-bg); font-weight: 600; }
+  .prose del { text-decoration: line-through; }
+  .prose input[type="checkbox"] { margin-right: 0.25rem; accent-color: var(--color-primary); }
+}
+
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pop-in {
+  0% { opacity: 0; transform: scale(0.95); }
+  60% { opacity: 1; transform: scale(1.03); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes progress-pop {
+  0% { transform: scale(0.8); }
+  60% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+.animate-fade-in-up { animation: fade-in-up 0.3s ease-out both; }
+.animate-pop-in { animation: pop-in 0.25s ease-out both; }
+.animate-progress-pop { animation: progress-pop 0.5s ease-out both; }
