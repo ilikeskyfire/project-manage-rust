@@ -27,6 +27,57 @@ pub struct UserListResponse {
     pub items: Vec<UserSummary>,
 }
 
+// ============ 组织 / 岗位 / 组织成员 ============
+
+#[derive(Serialize, sqlx::FromRow)]
+#[serde(rename_all = "camelCase")]
+pub struct Organization {
+    pub id: String,
+    pub name: String,
+    pub owner_id: String,
+}
+
+#[derive(Serialize, sqlx::FromRow)]
+#[serde(rename_all = "camelCase")]
+pub struct OrgPosition {
+    pub id: String,
+    pub organization_id: String,
+    pub name: String,
+    pub order: i64,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OrgMember {
+    pub id: String,
+    pub user_id: String,
+    pub position_id: String,
+    pub position_name: String,
+    pub name: String,
+    pub job_title: String,
+    pub email: String,
+    pub avatar_color: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OrgPositionListResponse {
+    pub items: Vec<OrgPosition>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OrgMemberListResponse {
+    pub items: Vec<OrgMember>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MyOrganization {
+    pub organization: Organization,
+    pub position: OrgPosition,
+}
+
 // ============ 项目 ============
 
 #[derive(Serialize)]

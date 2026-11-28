@@ -5,6 +5,7 @@ pub mod devlog;
 pub mod doc;
 pub mod member;
 pub mod notification;
+pub mod org;
 pub mod overview;
 pub mod project;
 pub mod roadmap;

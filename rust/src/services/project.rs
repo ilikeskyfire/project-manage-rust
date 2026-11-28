@@ -45,10 +45,30 @@ fn to_dto(p: &ProjectRow) -> Project {
     }
 }
 
-pub async fn list_projects(pool: &SqlitePool) -> AppResult<ProjectListResponse> {
-    let rows: Vec<ProjectRow> = sqlx::query_as(
-        "SELECT id, name, tagline, description, logo, cover, types, stacks, platforms, created_at, updated_at FROM projects ORDER BY updated_at DESC",
+pub async fn list_projects(pool: &SqlitePool, user_id: &str) -> AppResult<ProjectListResponse> {
+    let org_id: Option<String> = sqlx::query_scalar(
+        "SELECT organization_id FROM org_members WHERE user_id = ?",
     )
+    .bind(user_id)
+    .fetch_optional(pool)
+    .await?;
+
+    let empty = ProjectListResponse {
+        items: vec![],
+        summary: ProjectSummary {
+            project_count: 0,
+            open_task_count: 0,
+            doc_count: 0,
+        },
+    };
+    let Some(org_id) = org_id else {
+        return Ok(empty);
+    };
+
+    let rows: Vec<ProjectRow> = sqlx::query_as(
+        "SELECT id, name, tagline, description, logo, cover, types, stacks, platforms, created_at, updated_at FROM projects WHERE organization_id = ? ORDER BY updated_at DESC",
+    )
+    .bind(&org_id)
     .fetch_all(pool)
     .await?;
 
@@ -77,13 +97,17 @@ pub async fn list_projects(pool: &SqlitePool) -> AppResult<ProjectListResponse> 
     }
 
     let open_task_count: i64 = sqlx::query_scalar(
-        "SELECT COUNT(*) FROM tasks t JOIN task_statuses s ON t.status_id = s.id WHERE s.is_done = 0",
+        "SELECT COUNT(*) FROM tasks t JOIN task_statuses s ON t.status_id = s.id JOIN projects p ON p.id = t.project_id WHERE s.is_done = 0 AND p.organization_id = ?",
     )
+    .bind(&org_id)
     .fetch_one(pool)
     .await?;
-    let doc_count: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM docs")
-        .fetch_one(pool)
-        .await?;
+    let doc_count: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM docs d JOIN projects p ON p.id = d.project_id WHERE p.organization_id = ?",
+    )
+    .bind(&org_id)
+    .fetch_one(pool)
+    .await?;
 
     Ok(ProjectListResponse {
         summary: ProjectSummary {
@@ -142,13 +166,21 @@ pub async fn create_project(
     data: &CreateProjectInput,
     owner_id: &str,
 ) -> AppResult<Project> {
+    let org_id: Option<String> = sqlx::query_scalar(
+        "SELECT organization_id FROM org_members WHERE user_id = ?",
+    )
+    .bind(owner_id)
+    .fetch_optional(pool)
+    .await?;
+    let org_id = org_id.ok_or_else(|| AppError::bad_request("当前用户尚未加入组织"))?;
+
     let id = gen_id("prj");
     let now = crate::date::now_iso();
 
     let mut tx = pool.begin().await?;
 
     sqlx::query(
-        "INSERT INTO projects (id, name, tagline, description, logo, cover, types, stacks, platforms, owner_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO projects (id, name, tagline, description, logo, cover, types, stacks, platforms, owner_id, organization_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     )
     .bind(&id)
     .bind(&data.name)
@@ -160,6 +192,7 @@ pub async fn create_project(
     .bind(encode_array(&data.stacks))
     .bind(encode_array(&data.platforms))
     .bind(owner_id)
+    .bind(&org_id)
     .bind(&now)
     .bind(&now)
     .execute(&mut *tx)

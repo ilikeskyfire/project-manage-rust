@@ -2,6 +2,7 @@ import { lazy } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 
 const Workspace = lazy(() => import('./pages/Workspace'))
+const Org = lazy(() => import('./pages/Org'))
 const ProjectLayout = lazy(() => import('./pages/project/ProjectLayout'))
 const Overview = lazy(() => import('./pages/project/Overview'))
 const Tasks = lazy(() => import('./pages/project/Tasks'))
@@ -17,6 +18,7 @@ const Devlogs = lazy(() => import('./pages/project/Devlogs'))
 
 export const router = createBrowserRouter([
   { path: '/', element: <Workspace /> },
+  { path: '/org', element: <Org /> },
   {
     path: '/p/:projectId',
     element: <ProjectLayout />,

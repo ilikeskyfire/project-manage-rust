@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { UserMenu } from './UserMenu'
 import { NotificationBell } from '../feature/NotificationBell'
@@ -7,12 +7,14 @@ import { ConfirmDialog } from '../ui/ConfirmDialog'
 import { resetData } from '../../api/dev'
 import { CURRENT_USER_KEY } from '../../api/client'
 import { useUsers } from '../../hooks/useMe'
+import { useMyOrganization } from '../../hooks/useOrg'
 import type { User } from '../../types/api'
 
 export function TopBar({ user }: { user: User }) {
   const qc = useQueryClient()
   const nav = useNavigate()
   const users = useUsers().data?.items ?? []
+  const myOrg = useMyOrganization().data
   const [confirmOpen, setConfirmOpen] = useState(false)
 
   function handleSwitch(userId: string): void {
@@ -34,7 +36,19 @@ export function TopBar({ user }: { user: User }) {
 
   return (
     <header className="flex h-16 shrink-0 items-center justify-between border-b border-line bg-surface px-8">
-      <div className="text-sm text-ink-2">工作台</div>
+      <div className="flex items-center gap-3 text-sm">
+        <Link to="/" className="text-ink-2 hover:text-ink">
+          工作台
+        </Link>
+        {myOrg && (
+          <>
+            <span className="text-ink-3">·</span>
+            <Link to="/org" className="font-medium text-ink hover:text-primary">
+              {myOrg.organization.name}
+            </Link>
+          </>
+        )}
+      </div>
       <div className="flex items-center gap-3">
         <NotificationBell />
         <select
@@ -49,7 +63,7 @@ export function TopBar({ user }: { user: User }) {
             </option>
           ))}
         </select>
-        <UserMenu user={user} onReset={() => setConfirmOpen(true)} onLogout={handleLogout} />
+        <UserMenu user={user} onOrg={() => nav('/org')} onReset={() => setConfirmOpen(true)} onLogout={handleLogout} />
       </div>
 
       <ConfirmDialog

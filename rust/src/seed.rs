@@ -2,6 +2,7 @@ use serde::Deserialize;
 use sqlx::SqlitePool;
 
 use crate::date::now_iso;
+use crate::id::gen_id;
 use crate::json::encode_array;
 
 // ============ 夹具结构（与 test/fixtures/*.json 对齐） ============
@@ -210,6 +211,9 @@ async fn clear(pool: &SqlitePool) -> Result<(), sqlx::Error> {
         "task_statuses",
         "versions",
         "projects",
+        "org_members",
+        "org_positions",
+        "organizations",
         "users",
     ];
     for t in tables {
@@ -472,6 +476,79 @@ pub async fn seed_database(pool: &SqlitePool) -> Result<(), Box<dyn std::error::
     }
 
     tx.commit().await?;
+
+    // 建立默认组织、岗位与成员，并把项目归入组织
+    ensure_default_org(pool).await?;
+
+    Ok(())
+}
+
+/// 建立默认组织 + 岗位，把现有用户按岗位归入组织、项目归入组织（幂等）
+pub async fn ensure_default_org(pool: &SqlitePool) -> Result<(), Box<dyn std::error::Error>> {
+    let org_count: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM organizations")
+        .fetch_one(pool)
+        .await?;
+    if org_count > 0 {
+        return Ok(());
+    }
+
+    let org_id = "org_1";
+    sqlx::query("INSERT INTO organizations (id, name, owner_id) VALUES (?, '示例科技', ?)")
+        .bind(org_id)
+        .bind("usr_1")
+        .execute(pool)
+        .await?;
+
+    for (i, name) in crate::perms::DEFAULT_POSITIONS.iter().enumerate() {
+        sqlx::query(
+            "INSERT INTO org_positions (id, organization_id, name, \"order\") VALUES (?, ?, ?, ?)",
+        )
+        .bind(gen_id("pos"))
+        .bind(org_id)
+        .bind(name)
+        .bind(i as i64)
+        .execute(pool)
+        .await?;
+    }
+
+    // 现有用户按 job_title 归入组织（找不到对应岗位则归入「开发人员」）
+    let users: Vec<(String, String)> = sqlx::query_as("SELECT id, job_title FROM users")
+        .fetch_all(pool)
+        .await?;
+    for (uid, job_title) in users {
+        let mut pos_id: Option<String> = sqlx::query_scalar(
+            "SELECT id FROM org_positions WHERE organization_id = ? AND name = ?",
+        )
+        .bind(org_id)
+        .bind(&job_title)
+        .fetch_optional(pool)
+        .await?;
+        if pos_id.is_none() {
+            pos_id = sqlx::query_scalar(
+                "SELECT id FROM org_positions WHERE organization_id = ? AND name = '开发人员'",
+            )
+            .bind(org_id)
+            .fetch_optional(pool)
+            .await?;
+        }
+        if let Some(pid) = pos_id {
+            sqlx::query(
+                "INSERT INTO org_members (id, organization_id, user_id, position_id) VALUES (?, ?, ?, ?)",
+            )
+            .bind(gen_id("om"))
+            .bind(org_id)
+            .bind(&uid)
+            .bind(&pid)
+            .execute(pool)
+            .await?;
+        }
+    }
+
+    sqlx::query("UPDATE projects SET organization_id = ? WHERE organization_id IS NULL")
+        .bind(org_id)
+        .execute(pool)
+        .await?;
+
     Ok(())
 }
 

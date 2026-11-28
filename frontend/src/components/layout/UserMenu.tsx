@@ -6,11 +6,12 @@ import type { User } from '../../types/api'
 export interface UserMenuProps {
   user: User
   onProfile?: () => void
+  onOrg?: () => void
   onReset?: () => void
   onLogout?: () => void
 }
 
-export function UserMenu({ user, onProfile, onReset, onLogout }: UserMenuProps) {
+export function UserMenu({ user, onProfile, onOrg, onReset, onLogout }: UserMenuProps) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -45,6 +46,7 @@ export function UserMenu({ user, onProfile, onReset, onLogout }: UserMenuProps) 
             <div className="text-sm font-medium text-ink">{user.name}</div>
             <div className="text-xs text-ink-2">{user.jobTitle}</div>
           </div>
+          <MenuItem label="组织设置" onClick={onOrg} />
           <MenuItem label="个人资料" onClick={onProfile} />
           <MenuItem label="重置演示数据" onClick={onReset} />
           <MenuItem label="退出登录" onClick={onLogout} />

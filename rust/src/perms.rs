@@ -80,3 +80,11 @@ pub fn job_default_role(job_title: &str) -> &'static str {
         _ => "developer",
     }
 }
+
+/// 默认岗位集合（与演示数据一致）
+pub const DEFAULT_POSITIONS: [&str; 4] = ["项目经理", "开发人员", "测试人员", "产品经理"];
+
+/// 该岗位是否具备组织管理权限（岗位维度；组织 owner 另行判定）
+pub fn position_can_manage_org(position_name: &str) -> bool {
+    position_name == "项目经理"
+}

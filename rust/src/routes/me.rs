@@ -21,10 +21,18 @@ async fn me(State(state): State<AppState>, CurrentUser(user_id): CurrentUser) ->
     user.map(Json).ok_or_else(|| AppError::not_found("未找到用户"))
 }
 
-async fn users(State(state): State<AppState>) -> AppResult<Json<UserListResponse>> {
+async fn users(
+    State(state): State<AppState>,
+    CurrentUser(user_id): CurrentUser,
+) -> AppResult<Json<UserListResponse>> {
+    // 只返回本组织成员
     let items: Vec<UserSummary> = sqlx::query_as(
-        "SELECT id, name, job_title, avatar_color FROM users ORDER BY created_at ASC",
+        "SELECT u.id, u.name, u.job_title, u.avatar_color \
+         FROM users u JOIN org_members m ON m.user_id = u.id \
+         WHERE m.organization_id = (SELECT organization_id FROM org_members WHERE user_id = ?) \
+         ORDER BY u.created_at ASC",
     )
+    .bind(&user_id)
     .fetch_all(&state.pool)
     .await?;
     Ok(Json(UserListResponse { items }))

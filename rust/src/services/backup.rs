@@ -342,13 +342,21 @@ pub async fn import_project(
     data: &ExportData,
     owner_id: &str,
 ) -> AppResult<Project> {
+    let org_id: Option<String> = sqlx::query_scalar(
+        "SELECT organization_id FROM org_members WHERE user_id = ?",
+    )
+    .bind(owner_id)
+    .fetch_optional(pool)
+    .await?;
+    let org_id = org_id.ok_or_else(|| AppError::bad_request("当前用户尚未加入组织"))?;
+
     let new_id = gen_id("prj");
     let now = crate::date::now_iso();
 
     let mut tx = pool.begin().await?;
 
     sqlx::query(
-        "INSERT INTO projects (id, name, tagline, description, logo, cover, types, stacks, platforms, owner_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO projects (id, name, tagline, description, logo, cover, types, stacks, platforms, owner_id, organization_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     )
     .bind(&new_id)
     .bind(&data.project.name)
@@ -360,6 +368,7 @@ pub async fn import_project(
     .bind(encode_array(&data.project.stacks))
     .bind(encode_array(&data.project.platforms))
     .bind(owner_id)
+    .bind(&org_id)
     .bind(&now)
     .bind(&now)
     .execute(&mut *tx)

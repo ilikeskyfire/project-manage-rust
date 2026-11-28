@@ -10,6 +10,7 @@ mod doc;
 mod me;
 mod member;
 mod notification;
+mod org;
 mod projects;
 mod roadmap;
 mod tasks;
@@ -27,6 +28,7 @@ pub fn router() -> Router<AppState> {
         .merge(time::router())
         .merge(bug::router())
         .merge(member::router())
+        .merge(org::router())
         .merge(notification::router())
         .merge(devlog::router())
         .merge(version::router())

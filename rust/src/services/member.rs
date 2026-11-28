@@ -64,6 +64,24 @@ pub async fn add_member(
         .await?;
     let job = job.ok_or_else(|| AppError::not_found("用户不存在"))?;
 
+    // 仅允许添加同组织成员
+    let project_org: Option<String> =
+        sqlx::query_scalar("SELECT organization_id FROM projects WHERE id = ?")
+            .bind(project_id)
+            .fetch_optional(pool)
+            .await?;
+    let project_org = project_org.ok_or_else(|| AppError::not_found("项目不存在"))?;
+    let in_org: Option<String> = sqlx::query_scalar(
+        "SELECT id FROM org_members WHERE organization_id = ? AND user_id = ?",
+    )
+    .bind(&project_org)
+    .bind(&data.user_id)
+    .fetch_optional(pool)
+    .await?;
+    if in_org.is_none() {
+        return Err(AppError::bad_request("只能添加本组织成员"));
+    }
+
     let exists: Option<String> = sqlx::query_scalar(
         "SELECT id FROM project_members WHERE project_id = ? AND user_id = ?",
     )

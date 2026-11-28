@@ -35,6 +35,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     } else {
         db::seed_users(&pool).await?;
     }
+    // 兼容旧库：确保默认组织/岗位存在并回填归属（幂等）
+    seed::ensure_default_org(&pool).await?;
 
     let state = AppState { pool };
 

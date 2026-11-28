@@ -57,8 +57,11 @@ pub fn router() -> Router<AppState> {
         )
 }
 
-async fn list_projects(State(state): State<AppState>) -> AppResult<Json<ProjectListResponse>> {
-    Ok(Json(project::list_projects(&state.pool).await?))
+async fn list_projects(
+    State(state): State<AppState>,
+    CurrentUser(user_id): CurrentUser,
+) -> AppResult<Json<ProjectListResponse>> {
+    Ok(Json(project::list_projects(&state.pool, &user_id).await?))
 }
 
 async fn create_project(

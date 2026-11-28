@@ -28,13 +28,25 @@ impl FromRequestParts<AppState> for CurrentUser {
     }
 }
 
-/// 校验当前用户在指定项目内的操作权限，无权限返回 403
+/// 校验当前用户在指定项目内的操作权限（先同组织，再角色），无权限返回 403
 pub async fn check_permission(
     pool: &SqlitePool,
     user_id: &str,
     project_id: &str,
     permission: &str,
 ) -> AppResult<()> {
+    // 组织隔离：项目必须属于当前用户所在组织
+    let in_org: Option<String> = sqlx::query_scalar(
+        "SELECT p.id FROM projects p JOIN org_members m ON m.organization_id = p.organization_id WHERE p.id = ? AND m.user_id = ?",
+    )
+    .bind(project_id)
+    .bind(user_id)
+    .fetch_optional(pool)
+    .await?;
+    if in_org.is_none() {
+        return Err(AppError::forbidden("无权访问该项目"));
+    }
+
     let role: Option<String> = sqlx::query_scalar(
         "SELECT role FROM project_members WHERE project_id = ? AND user_id = ?",
     )

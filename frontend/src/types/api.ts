@@ -17,6 +17,43 @@ export interface UserListResponse {
   items: UserSummary[]
 }
 
+export interface Organization {
+  id: string
+  name: string
+  ownerId: string
+}
+
+export interface OrgPosition {
+  id: string
+  organizationId: string
+  name: string
+  order: number
+}
+
+export interface OrgMember {
+  id: string
+  userId: string
+  positionId: string
+  positionName: string
+  name: string
+  jobTitle: string
+  email: string
+  avatarColor: string
+}
+
+export interface MyOrganization {
+  organization: Organization
+  position: OrgPosition
+}
+
+export interface OrgPositionListResponse {
+  items: OrgPosition[]
+}
+
+export interface OrgMemberListResponse {
+  items: OrgMember[]
+}
+
 export type MemberRole = 'admin' | 'developer' | 'tester' | 'product'
 
 export interface ProjectMember {
