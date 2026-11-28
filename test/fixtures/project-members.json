@@ -1,0 +1,8 @@
+[
+  { "id": "pmb_1", "projectId": "prj_1", "userId": "usr_1", "role": "admin" },
+  { "id": "pmb_2", "projectId": "prj_1", "userId": "usr_2", "role": "developer" },
+  { "id": "pmb_3", "projectId": "prj_1", "userId": "usr_3", "role": "tester" },
+  { "id": "pmb_4", "projectId": "prj_1", "userId": "usr_4", "role": "product" },
+  { "id": "pmb_5", "projectId": "prj_2", "userId": "usr_1", "role": "admin" },
+  { "id": "pmb_6", "projectId": "prj_2", "userId": "usr_2", "role": "developer" }
+]

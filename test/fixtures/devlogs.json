@@ -1,0 +1,26 @@
+[
+  {
+    "id": "log_1",
+    "projectId": "prj_1",
+    "title": "第 3 期：主流程终于跑通",
+    "date": "2026-11-15",
+    "link": "https://demo.devhub.local/v3",
+    "cover": "gradient-3",
+    "content": "# 本期进展\n\n- 看板拖拽完成\n- 概览统计接好\n\n## 演示\n验收链接见上。",
+    "relatedIds": ["tsk_1"],
+    "createdAt": "2026-11-15T10:00:00.000Z",
+    "updatedAt": "2026-11-15T10:00:00.000Z"
+  },
+  {
+    "id": "log_2",
+    "projectId": "prj_1",
+    "title": "第 4 期：数据统计上线",
+    "date": "2026-11-22",
+    "link": "",
+    "cover": null,
+    "content": "# 本期进展\n\n- 数据统计视图完成\n- 修复 CSV 乱码\n\n## 风险\n公测时间偏紧。",
+    "relatedIds": [],
+    "createdAt": "2026-11-22T10:00:00.000Z",
+    "updatedAt": "2026-11-22T10:00:00.000Z"
+  }
+]

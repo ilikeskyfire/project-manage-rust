@@ -1,0 +1,5 @@
+[
+  { "id": "mls_1", "projectId": "prj_1", "title": "技术选型冻结", "date": "2026-10-20", "doneAt": "2026-10-20T10:00:00.000Z", "phases": ["pha_1"], "order": 0 },
+  { "id": "mls_2", "projectId": "prj_1", "title": "MVP 可演示", "date": "2026-12-01", "doneAt": null, "phases": ["pha_2"], "order": 1 },
+  { "id": "mls_3", "projectId": "prj_1", "title": "公测上线", "date": "2027-01-15", "doneAt": null, "phases": ["pha_3"], "order": 2 }
+]

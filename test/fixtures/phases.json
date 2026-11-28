@@ -1,0 +1,42 @@
+[
+  {
+    "id": "pha_1",
+    "projectId": "prj_1",
+    "name": "需求梳理",
+    "goalQuestion": "目标用户与核心场景是否清晰？",
+    "startDate": "2026-10-12",
+    "endDate": "2026-10-30",
+    "order": 0,
+    "items": [
+      { "id": "phi_1", "title": "用户访谈", "done": true },
+      { "id": "phi_2", "title": "竞品分析", "done": true }
+    ]
+  },
+  {
+    "id": "pha_2",
+    "projectId": "prj_1",
+    "name": "MVP 联调",
+    "goalQuestion": "首次完整流程能否跑通？",
+    "startDate": "2026-11-13",
+    "endDate": "2026-12-12",
+    "order": 1,
+    "items": [
+      { "id": "phi_3", "title": "接口联调", "done": true },
+      { "id": "phi_4", "title": "看板拖拽", "done": true },
+      { "id": "phi_5", "title": "数据统计", "done": false },
+      { "id": "phi_6", "title": "文档自动保存", "done": false }
+    ]
+  },
+  {
+    "id": "pha_3",
+    "projectId": "prj_1",
+    "name": "公测准备",
+    "goalQuestion": "种子用户能否自主完成上手？",
+    "startDate": "2026-12-13",
+    "endDate": "2027-01-10",
+    "order": 2,
+    "items": [
+      { "id": "phi_7", "title": "内测招募", "done": false }
+    ]
+  }
+]

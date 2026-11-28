@@ -1,0 +1,38 @@
+[
+  {
+    "id": "tme_1",
+    "projectId": "prj_1",
+    "taskId": "tsk_1",
+    "date": "2026-11-23",
+    "hours": 2.5,
+    "note": "排查会话过期",
+    "createdAt": "2026-11-23T09:00:00.000Z"
+  },
+  {
+    "id": "tme_2",
+    "projectId": "prj_1",
+    "taskId": "tsk_6",
+    "date": "2026-11-24",
+    "hours": 3,
+    "note": "修复 CSV 乱码",
+    "createdAt": "2026-11-24T09:00:00.000Z"
+  },
+  {
+    "id": "tme_3",
+    "projectId": "prj_1",
+    "taskId": null,
+    "date": "2026-11-25",
+    "hours": 1.5,
+    "note": "周会与评审",
+    "createdAt": "2026-11-25T09:00:00.000Z"
+  },
+  {
+    "id": "tme_4",
+    "projectId": "prj_1",
+    "taskId": "tsk_1",
+    "date": "2026-11-26",
+    "hours": 4,
+    "note": "计时记录",
+    "createdAt": "2026-11-26T05:00:00.000Z"
+  }
+]

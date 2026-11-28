@@ -1,0 +1,26 @@
+[
+  {
+    "id": "doc_1",
+    "projectId": "prj_1",
+    "title": "技术方案",
+    "content": "# 技术方案\n\n## 目标\n重构官网与工作台，统一信息架构。\n\n## 关键决策\n- 前端 React + Vite + Tailwind\n- 后端 Express + Prisma + SQLite",
+    "createdAt": "2026-10-02T03:00:00.000Z",
+    "updatedAt": "2026-11-10T03:00:00.000Z"
+  },
+  {
+    "id": "doc_2",
+    "projectId": "prj_1",
+    "title": "接口文档",
+    "content": "# 接口文档\n\n统一前缀 `/api`，错误体格式见约定。",
+    "createdAt": "2026-10-05T03:00:00.000Z",
+    "updatedAt": "2026-11-12T03:00:00.000Z"
+  },
+  {
+    "id": "doc_3",
+    "projectId": "prj_1",
+    "title": "会议纪要",
+    "content": "# 会议纪要\n\n- 确认 M2 里程碑范围\n- 本周聚焦任务看板",
+    "createdAt": "2026-11-15T03:00:00.000Z",
+    "updatedAt": "2026-11-15T03:00:00.000Z"
+  }
+]
