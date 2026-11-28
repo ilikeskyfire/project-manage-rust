@@ -8,6 +8,51 @@ import { ProjectCard } from '../components/feature/ProjectCard'
 import { ProjectModal } from '../components/feature/ProjectModal'
 import { EmptyState } from '../components/ui/EmptyState'
 
+const HTTP_MCP_CONFIG = `{
+  "mcpServers": {
+    "devhub": {
+      "url": "http://localhost:20000/mcp",
+      "headers": { "x-user-id": "usr_1" }
+    }
+  }
+}`
+
+const STDIO_MCP_CONFIG = `{
+  "mcpServers": {
+    "devhub": {
+      "command": "devhub-rust",
+      "args": ["mcp"],
+      "env": { "MCP_USER_ID": "usr_1" }
+    }
+  }
+}`
+
+function ConfigBlock({ title, code }: { title: string; code: string }) {
+  const [copied, setCopied] = useState(false)
+
+  function copy(): void {
+    navigator.clipboard?.writeText(code)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1500)
+  }
+
+  return (
+    <div className="rounded-control border border-line bg-bg p-4">
+      <div className="mb-2 flex items-center justify-between">
+        <span className="text-xs font-medium text-ink">{title}</span>
+        <button
+          type="button"
+          onClick={copy}
+          className="rounded-control border border-line px-2 py-1 text-xs text-ink-2 hover:text-ink"
+        >
+          {copied ? '已复制' : '复制'}
+        </button>
+      </div>
+      <pre className="overflow-x-auto whitespace-pre text-xs leading-relaxed text-ink-2">{code}</pre>
+    </div>
+  )
+}
+
 export default function Workspace() {
   const { data: user } = useMe()
   const { data, isLoading } = useProjects()
@@ -70,6 +115,19 @@ export default function Workspace() {
           </button>
           <input ref={fileRef} type="file" accept="application/json" className="hidden" onChange={handleFileChange} />
         </div>
+
+        <section className="mb-6 rounded-card border border-line bg-surface p-6 shadow-card">
+          <h2 className="text-base font-semibold text-ink">接入 AI Agent（MCP）</h2>
+          <p className="mt-1 text-xs text-ink-2">
+            把下面配置写入 Cursor / Claude 等 AI 工具的 MCP 配置，即可让 AI 直接查询和创建项目、任务等。默认以
+            <code className="mx-1 rounded bg-line px-1">usr_1</code>
+            （项目经理）身份执行，可改 <code className="mx-1 rounded bg-line px-1">x-user-id</code> 切换身份。
+          </p>
+          <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <ConfigBlock title="HTTP 接入（推荐）" code={HTTP_MCP_CONFIG} />
+            <ConfigBlock title="stdio 接入" code={STDIO_MCP_CONFIG} />
+          </div>
+        </section>
 
         {isLoading ? (
           <div className="text-sm text-ink-2">加载中…</div>

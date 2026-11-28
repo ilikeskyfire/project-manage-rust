@@ -19,3 +19,5 @@ rust_xlsxwriter = "0.66"
 async-stream = "0.3"
 futures-util = "0.3"
 rust-embed = "8"
+rmcp = { version = "3.12.0", features = ["transport-io", "transport-streamable-http-server"] }
+schemars = "1"
