@@ -75,9 +75,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .ok()
         .and_then(|p| p.parse().ok())
         .unwrap_or(20000);
-    let addr = SocketAddr::from(([127, 0, 0, 1], port));
+    let host: String = std::env::var("HOST").unwrap_or_else(|_| "0.0.0.0".to_string());
+    let addr: SocketAddr = format!("{}:{}", host, port).parse()?;
     let listener = tokio::net::TcpListener::bind(addr).await?;
-    tracing::info!("listening on http://localhost:{}", addr.port());
+    tracing::info!("listening on http://{}", addr);
     axum::serve(listener, app).await?;
 
     Ok(())
